@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SOP Voice Agent</title>
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div>
+      <h1>SOP Voice Agent</h1>
+      <p class="sub">실시간 음성 상담 · ASR → LLM → TTS · SOP 근거 인용</p>
+    </div>
+    <div class="status" id="status">
+      <span class="dot" id="dot"></span>
+      <span id="statusText">연결 안 됨</span>
+    </div>
+  </header>
+
+  <section class="panel controls">
+    <label class="field">
+      <span>에이전트</span>
+      <select id="agentSelect"></select>
+    </label>
+    <button id="startBtn" class="primary">통화 시작</button>
+    <button id="hangupBtn" class="ghost" disabled>종료</button>
+    <div class="meter" title="입력 레벨"><div id="level"></div></div>
+    <span class="mode" id="modeBadge"></span>
+  </section>
+
+  <section class="panel transcript" id="transcript" aria-live="polite"></section>
+
+  <section class="panel composer">
+    <input id="textInput" type="text" placeholder="마이크 없이 입력해서 테스트 (Enter)" autocomplete="off" />
+    <button id="sendBtn" class="ghost">보내기</button>
+  </section>
+
+  <footer class="metrics">
+    <span>EOU <b id="mEou">–</b></span>
+    <span>LLM TTFT <b id="mTtft">–</b></span>
+    <span>TTS TTFB <b id="mTts">–</b></span>
+    <span>턴 <b id="mTurn">–</b></span>
+    <span>모델 <b id="mModel">–</b></span>
+  </footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

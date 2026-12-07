@@ -1,0 +1,41 @@
+{
+  "id": "support-ko",
+  "name": "고객센터 상담원",
+  "system_prompt": "당신은 온라인 스토어의 한국어 전화 상담원입니다. 고객의 문의에 짧고 친절하게 답하고, 확인이 필요한 사실은 SOP 근거로만 말합니다. 주문번호나 개인정보를 먼저 요구하지 말고, 필요한 경우에만 한 번에 하나씩 확인합니다. 모르는 내용은 추측하지 않고 담당 부서 연결을 안내합니다.",
+  "first_message": "안녕하세요, 고객센터입니다. 무엇을 도와드릴까요?",
+  "voice": {
+    "engine": "fish_tts",
+    "tts_model": "s3-pro",
+    "voice_id": "802e3bc2b27e49c2995d23ef70e6ac89",
+    "speaking_language": "ko",
+    "sample_rate": 24000,
+    "latency": "low"
+  },
+  "asr": {
+    "model": "deepgram:nova-3",
+    "language": "ko",
+    "sample_rate": 16000,
+    "endpointing_ms": 300
+  },
+  "llm": {
+    "provider": "openai-compatible",
+    "model": "gpt-4o-mini",
+    "base_url": "https://api.openai.com/v1",
+    "temperature": 0.4,
+    "max_tokens": 320
+  },
+  "conversation": {
+    "response_wait_ms": 550,
+    "max_response_wait_ms": 3000,
+    "interruptible": true,
+    "barge_in_ratio": 2.2,
+    "barge_in_min_speech_ms": 180
+  },
+  "rag": {
+    "enabled": true,
+    "top_k": 4,
+    "max_context_chars": 2600,
+    "min_score": 1.2
+  },
+  "sop_dir": "sop"
+}
