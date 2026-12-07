@@ -3,8 +3,8 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import Settings
-from app.server import create_app
+from app.config import ROOT, Settings, load_agents
+from app.server import _build_llm, _build_tts, create_app
 
 
 @pytest.fixture
@@ -20,6 +20,12 @@ def test_healthz(client: TestClient) -> None:
     assert body["ok"] is True
     assert "support-ko" in body["agents"]
     assert body["fake"] == {"tts": True, "asr": True, "llm": True}
+    # No env overrides in the fixture: the agent JSON values win.
+    assert body["effective_models"]["support-ko"] == {
+        "tts": "s3-pro",
+        "asr": "deepgram:nova-3",
+        "llm": "gpt-4o-mini",
+    }
 
 
 def test_agents_list(client: TestClient) -> None:
@@ -86,3 +92,32 @@ def test_unknown_agent_closes_socket(client: TestClient) -> None:
     with pytest.raises(Exception):
         with client.websocket_connect("/ws/call?agent_id=nope") as ws:
             ws.receive_json()
+
+
+async def test_env_model_overrides_apply_to_providers() -> None:
+    settings = Settings(
+        provider_mode="live",
+        fish_api_key="sk-fish-test",
+        deepgram_api_key="dg-test",
+        openai_api_key="sk-test",
+        fish_tts_model="drama-3",
+        fish_voice_id="voice-123",
+        asr_model="deepgram:nova-3",
+        llm_model="gpt-x",
+    )
+    agent = load_agents(ROOT / "agents")["support-ko"]
+    tts = _build_tts(agent, settings)
+    llm = _build_llm(agent, settings)
+    try:
+        assert (tts.model, tts.voice_id) == ("drama-3", "voice-123")
+        assert llm.model == "gpt-x"
+    finally:
+        await tts.aclose()
+        await llm.aclose()
+
+
+def test_env_model_overrides_can_be_empty() -> None:
+    settings = Settings(provider_mode="fake")
+    agent = load_agents(ROOT / "agents")["support-ko"]
+    assert settings.fish_tts_model == "" and settings.llm_model == ""
+    assert (settings.fish_tts_model or agent.voice.tts_model) == "s3-pro"

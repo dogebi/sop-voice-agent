@@ -51,16 +51,18 @@ class Settings(BaseModel):
     max_sessions: int = 32
 
     fish_api_key: str = ""
-    fish_tts_model: str = "s3-pro"
-    fish_voice_id: str = "802e3bc2b27e49c2995d23ef70e6ac89"
+    # Empty means "use the agent's own value from agents/*.json"; a value here
+    # overrides it for every agent.
+    fish_tts_model: str = ""
+    fish_voice_id: str = ""
 
     deepgram_api_key: str = ""
-    asr_model: str = "deepgram:nova-3"
+    asr_model: str = ""
     asr_language: str = "ko"
 
     openai_api_key: str = ""
     llm_base_url: str = "https://api.openai.com/v1"
-    llm_model: str = "gpt-4o-mini"
+    llm_model: str = ""
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -70,14 +72,14 @@ class Settings(BaseModel):
             provider_mode=_env("PROVIDER_MODE", "auto") or "auto",
             max_sessions=int(_env("MAX_SESSIONS", "32")),
             fish_api_key=_env("FISH_API_KEY"),
-            fish_tts_model=_env("FISH_TTS_MODEL", "s3-pro"),
-            fish_voice_id=_env("FISH_VOICE_ID", "802e3bc2b27e49c2995d23ef70e6ac89"),
+            fish_tts_model=_env("FISH_TTS_MODEL"),
+            fish_voice_id=_env("FISH_VOICE_ID"),
             deepgram_api_key=_env("DEEPGRAM_API_KEY"),
-            asr_model=_env("ASR_MODEL", "deepgram:nova-3"),
+            asr_model=_env("ASR_MODEL"),
             asr_language=_env("ASR_LANGUAGE", "ko"),
             openai_api_key=_env("OPENAI_API_KEY"),
             llm_base_url=_env("LLM_BASE_URL", "https://api.openai.com/v1"),
-            llm_model=_env("LLM_MODEL", "gpt-4o-mini"),
+            llm_model=_env("LLM_MODEL"),
         )
 
     def use_fake(self, provider: str) -> bool:

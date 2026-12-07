@@ -60,16 +60,18 @@ uvicorn app.server:app --port 8000
 | 환경변수 | 기본값 | 설명 |
 | --- | --- | --- |
 | `FISH_API_KEY` | – | Fish Audio API 키 (`sk-fish-...`) |
-| `FISH_TTS_MODEL` | `s3-pro` | `s3-pro` / `drama-3` / `s2.1-pro` / `s2-pro` / `s1` |
-| `FISH_VOICE_ID` | 예시 ID | Voice Library 음성 ID (= TTS `reference_id`) |
+| `FISH_TTS_MODEL` | 비움 | 비우면 `agents/*.json`의 `voice.tts_model` 사용. 값이 있으면 전체 에이전트에 적용 |
+| `FISH_VOICE_ID` | 비움 | 위와 동일 (`voice.voice_id`) |
 | `DEEPGRAM_API_KEY` | – | `asr.model=deepgram:nova-3` 일 때 사용 |
 | `OPENAI_API_KEY` | – | LLM 키. `asr.model=openai:whisper-1` 이면 ASR에도 사용 |
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | OpenAI 호환 엔드포인트 (vLLM, Ollama 등) |
-| `LLM_MODEL` | `gpt-4o-mini` | 에이전트 JSON의 `llm.model`이 우선 |
+| `LLM_MODEL` | 비움 | 비우면 `agents/*.json`의 `llm.model` 사용 |
+| `ASR_MODEL` | 비움 | 비우면 `agents/*.json`의 `asr.model` 사용 |
 | `PROVIDER_MODE` | `auto` | `auto`(키 없으면 fake) / `live` / `fake` |
 | `MAX_SESSIONS` | `32` | 동시 통화 상한 |
 
-프로바이더별 준비 상태는 `GET /healthz`의 `fake` 필드에서 확인할 수 있습니다.
+키 우선순위는 **셸 환경변수 > `.env` 파일**입니다(`.env`는 이미 설정된 값을 덮어쓰지 않습니다).
+현재 어떤 모델·키로 떠 있는지는 `GET /healthz`의 `fake`와 `effective_models`에서 확인합니다.
 
 ## 에이전트 설정
 

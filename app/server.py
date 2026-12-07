@@ -77,6 +77,7 @@ class Runtime:
 
 
 def _asr_factory(agent: AgentConfig, settings: Settings):
+    model = settings.asr_model or agent.asr.model
     if settings.use_fake("asr"):
         def fake(**kwargs):
             return FakeASR(
@@ -85,7 +86,7 @@ def _asr_factory(agent: AgentConfig, settings: Settings):
             )
 
         return fake
-    if agent.asr.model.startswith("openai:"):
+    if model.startswith("openai:"):
         api_key = settings.openai_api_key
         base_url = settings.llm_base_url
     else:
@@ -96,7 +97,7 @@ def _asr_factory(agent: AgentConfig, settings: Settings):
         return build_asr(
             api_key=api_key,
             base_url=base_url,
-            model=agent.asr.model,
+            model=model,
             language=kwargs["language"],
             sample_rate=kwargs["sample_rate"],
             endpointing_ms=kwargs["endpointing_ms"],
@@ -113,7 +114,7 @@ def _build_llm(agent: AgentConfig, settings: Settings):
     return OpenAICompatibleLLM(
         base_url=settings.llm_base_url,
         api_key=settings.openai_api_key,
-        model=agent.llm.model,
+        model=settings.llm_model or agent.llm.model,
         temperature=agent.llm.temperature,
         max_tokens=agent.llm.max_tokens,
     )
@@ -124,8 +125,8 @@ def _build_tts(agent: AgentConfig, settings: Settings):
         return FakeTTS(sample_rate=agent.voice.sample_rate)
     return FishTTS(
         api_key=settings.fish_api_key,
-        voice_id=agent.voice.voice_id,
-        model=agent.voice.tts_model,
+        voice_id=settings.fish_voice_id or agent.voice.voice_id,
+        model=settings.fish_tts_model or agent.voice.tts_model,
         sample_rate=agent.voice.sample_rate,
         latency=agent.voice.latency,
     )
@@ -166,6 +167,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             },
             "agents": list(state.agents),
             "active_calls": len(state.active_calls),
+            "effective_models": {
+                agent_id: {
+                    "tts": settings.fish_tts_model or agent.voice.tts_model,
+                    "asr": settings.asr_model or agent.asr.model,
+                    "llm": settings.llm_model or agent.llm.model,
+                }
+                for agent_id, agent in state.agents.items()
+            },
         }
 
     @app.get("/api/agents")
