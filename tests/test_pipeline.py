@@ -42,8 +42,10 @@ async def test_turn_produces_text_and_audio(agent: AgentConfig, harness: Harness
     assert harness.of_type("assistant_sentence")
     assert harness.audio, "no audio frames emitted"
     metrics = harness.of_type("metrics")[0]
-    assert metrics["turn_ms"] > 0
+    # Fake providers are instantaneous, so turn_ms can legitimately be 0.0.
+    assert metrics["turn_ms"] >= 0
     assert metrics["sentences"] >= 2
+    assert "tts_ttfb_ms" in metrics
     kinds = [event["type"] for event in harness.events]
     assert kinds.index("state") < len(kinds)
 
