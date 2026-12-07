@@ -19,7 +19,23 @@ from typing import Literal
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field, field_validator
 
-ROOT = Path(__file__).resolve().parent.parent
+
+def _project_root() -> Path:
+    """Where agents/, sop/ and web/ live.
+
+    Prefers the working directory (or one of its parents) so the server can be
+    started from anywhere inside a checkout, and falls back to the package's
+    parent when it is installed into site-packages (Docker copies the folders
+    next to ``app/``).
+    """
+    cwd = Path.cwd().resolve()
+    for candidate in (cwd, *cwd.parents):
+        if (candidate / "agents").is_dir() and (candidate / "web").is_dir():
+            return candidate
+    return Path(__file__).resolve().parent.parent
+
+
+ROOT = _project_root()
 
 load_dotenv(ROOT / ".env")
 

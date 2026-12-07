@@ -106,9 +106,11 @@ class SOPIndex:
 
     @classmethod
     def load(cls, directory: Path | str) -> "SOPIndex":
+        from .config import ROOT
+
         directory = Path(directory)
         if not directory.is_absolute():
-            directory = Path(__file__).resolve().parent.parent / directory
+            directory = ROOT / directory
         chunks: list[Chunk] = []
         if directory.is_dir():
             for path in sorted(directory.rglob("*.md")):
